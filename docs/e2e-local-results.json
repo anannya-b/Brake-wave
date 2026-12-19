@@ -1,0 +1,51 @@
+{
+  "sim: collisions with Brake Wave OFF > 0": {
+    "ok": true,
+    "detail": "off=9"
+  },
+  "sim: fewer collisions with Brake Wave ON": {
+    "ok": true,
+    "detail": "off=9 on=0"
+  },
+  "ops: fog ON accepted with local PIN": {
+    "ok": true,
+    "detail": "pin=123456"
+  },
+  "drive: local demo mode badge": {
+    "ok": true,
+    "detail": "Local demo mode"
+  },
+  "drive: B gets full-screen alert": {
+    "ok": true,
+    "detail": ""
+  },
+  "drive: C gets no full-screen alert": {
+    "ok": true,
+    "detail": "alert-full count=0"
+  },
+  "drive: D gets no full-screen alert": {
+    "ok": true,
+    "detail": "alert-full count=0"
+  },
+  "drive: B qualifies (debug panel)": {
+    "ok": true,
+    "detail": "['1']"
+  },
+  "drive: C and D do not qualify": {
+    "ok": true,
+    "detail": "C=['0'] D=['0']"
+  },
+  "B alert level": "amber",
+  "ops: hazard card with confidence": {
+    "ok": true,
+    "detail": "confidence=65 state=CAUTION"
+  },
+  "ops: reasons listed (incl. fog)": {
+    "ok": true,
+    "detail": "Hard deceleration | +35 | Stayed stopped (beacon) | +20 | Low visibility on road | +10"
+  },
+  "ops: follower corroboration lifts to CRITICAL": {
+    "ok": true,
+    "detail": "confidences=['85', '65'] states=['CRITICAL', 'CAUTION']"
+  }
+}
