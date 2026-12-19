@@ -1,0 +1,11 @@
+{
+  "name": "brake-wave-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gen-audio": "node gen-audio.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-polly": "^3.700.0"
+  }
+}
