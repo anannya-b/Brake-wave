@@ -1,0 +1,4 @@
+[
+  { "type": "TOLL", "chainageM": 17000, "name": "Jewar Toll Plaza (OSM node, 28.1145 N 77.5751 E)" },
+  { "type": "BUMP", "chainageM": 6000, "name": "TEST bump (fake, for testing suppression only)" }
+]

@@ -1,0 +1,19 @@
+{
+  "name": "brake-wave-infra",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1194.0",
+    "@aws-sdk/client-iot-data-plane": "^3.1194.0",
+    "@aws-sdk/lib-dynamodb": "^3.1194.0",
+    "@types/aws-lambda": "^8.10.165",
+    "@types/node": "^20.19.43",
+    "esbuild": "^0.28.2",
+    "typescript": "5.6"
+  }
+}

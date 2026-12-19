@@ -1,0 +1,218 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Brake Wave — fog collision early-warning network (Sentinel: Detect -> Verify -> Warn).
+  Cognito guest identities -> AWS IoT Core (MQTT/WSS) -> IoT Rules -> Lambda -> DynamoDB -> retained hazard topics.
+  Build the Lambda bundles first: `npm ci && npm run build` (creates dist/), then `sam build && sam deploy --guided`.
+
+Parameters:
+  IotEndpoint:
+    Type: String
+    Description: Output of `aws iot describe-endpoint --endpoint-type iot:Data-ATS --query endpointAddress --output text`
+    AllowedPattern: '^[a-z0-9]+-ats\.iot\.[a-z0-9-]+\.amazonaws\.com$'
+    ConstraintDescription: Must look like xxxxxxxxxxxxxx-ats.iot.ap-south-1.amazonaws.com
+  OpsPin:
+    Type: String
+    NoEcho: true
+    Description: PIN (4-8 digits) for the ops dashboard commands (checked in the ops Lambda)
+    AllowedPattern: '^[0-9]{4,8}$'
+  HashSalt:
+    Type: String
+    NoEcho: true
+    MinLength: 8
+    Description: Random string used to hash rotating session IDs (sha256(session + salt))
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures: [arm64]
+    MemorySize: 512
+    Timeout: 10
+    Handler: index.handler
+    Environment:
+      Variables:
+        IOT_ENDPOINT: !Ref IotEndpoint
+        OPS_PIN: !Ref OpsPin
+        HASH_SALT: !Ref HashSalt
+        EVENTS_TABLE: !Ref EventsTable
+        HAZARDS_TABLE: !Ref HazardsTable
+        CONTEXT_TABLE: !Ref ContextTable
+
+Resources:
+  # ---------------- DynamoDB (on-demand) ----------------
+  EventsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: bw-events
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      TimeToLiveSpecification: { AttributeName: ttl, Enabled: true }
+
+  HazardsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: bw-hazards
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: hazardId, AttributeType: S }
+        - { AttributeName: roadDir, AttributeType: S }
+        - { AttributeName: chainageM, AttributeType: N }
+      KeySchema:
+        - { AttributeName: hazardId, KeyType: HASH }
+      GlobalSecondaryIndexes:
+        - IndexName: byRoadDir
+          KeySchema:
+            - { AttributeName: roadDir, KeyType: HASH }
+            - { AttributeName: chainageM, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+      TimeToLiveSpecification: { AttributeName: ttl, Enabled: true }
+
+  ContextTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: bw-context
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: road, AttributeType: S }
+      KeySchema:
+        - { AttributeName: road, KeyType: HASH }
+
+  # ---------------- Lambdas (bundled by `npm run build` into dist/) ----------------
+  VerifierFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Sentinel verifier - gates, explainable confidence score, retained hazard publish
+      CodeUri: dist/verifier/
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref EventsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref HazardsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref ContextTable }
+        - Statement:
+            - Effect: Allow
+              Action: [iot:Publish, iot:RetainPublish]
+              Resource: !Sub 'arn:aws:iot:${AWS::Region}:${AWS::AccountId}:topic/bw/v1/*'
+      Events:
+        EvtRule:
+          Type: IoTRule
+          Properties:
+            AwsIotSqlVersion: '2016-03-23'
+            Sql: "SELECT *, clientid() AS clientId, timestamp() AS tIot FROM 'bw/v1/evt/+/+/+'"
+
+  AcksFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Ack aggregator - warned / slowed counters
+      CodeUri: dist/acks/
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref HazardsTable }
+        - Statement:
+            - Effect: Allow
+              Action: [iot:Publish]
+              Resource: !Sub 'arn:aws:iot:${AWS::Region}:${AWS::AccountId}:topic/bw/v1/ops/stream'
+      Events:
+        AckRule:
+          Type: IoTRule
+          Properties:
+            AwsIotSqlVersion: '2016-03-23'
+            Sql: "SELECT *, topic(4) AS hazardIdFromTopic FROM 'bw/v1/ack/+'"
+
+  OpsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Ops commands - fog toggle, mark collision, escalate (log only); PIN-checked
+      CodeUri: dist/ops/
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref EventsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref HazardsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref ContextTable }
+        - Statement:
+            - Effect: Allow
+              Action: [iot:Publish, iot:RetainPublish]
+              Resource: !Sub 'arn:aws:iot:${AWS::Region}:${AWS::AccountId}:topic/bw/v1/*'
+      Events:
+        OpsRule:
+          Type: IoTRule
+          Properties:
+            AwsIotSqlVersion: '2016-03-23'
+            Sql: "SELECT *, clientid() AS clientId FROM 'bw/v1/opscmd'"
+
+  # ---------------- Cognito guest identities ----------------
+  IdentityPool:
+    Type: AWS::Cognito::IdentityPool
+    Properties:
+      IdentityPoolName: BrakeWaveGuests
+      AllowUnauthenticatedIdentities: true
+
+  GuestRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Brake Wave guest (unauthenticated) role - publish events/acks/opscmd, subscribe hazards + ops stream
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: cognito-identity.amazonaws.com }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                'cognito-identity.amazonaws.com:aud': !Ref IdentityPool
+              'ForAnyValue:StringLike':
+                'cognito-identity.amazonaws.com:amr': unauthenticated
+      Policies:
+        - PolicyName: BrakeWaveGuestIoT
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: iot:Connect
+                # client ID must equal the caller's Cognito identity ID (${!...} = literal policy variable)
+                Resource: !Sub 'arn:aws:iot:${AWS::Region}:${AWS::AccountId}:client/${!cognito-identity.amazonaws.com:sub}'
+              - Effect: Allow
+                Action: iot:Publish
+                Resource:
+                  - !Sub 'arn:aws:iot:${AWS::Region}:${AWS::AccountId}:topic/bw/v1/evt/*'
+                  - !Sub 'arn:aws:iot:${AWS::Region}:${AWS::AccountId}:topic/bw/v1/ack/*'
+                  - !Sub 'arn:aws:iot:${AWS::Region}:${AWS::AccountId}:topic/bw/v1/opscmd'
+              - Effect: Allow
+                Action: iot:Subscribe
+                Resource:
+                  - !Sub 'arn:aws:iot:${AWS::Region}:${AWS::AccountId}:topicfilter/bw/v1/hz/*'
+                  - !Sub 'arn:aws:iot:${AWS::Region}:${AWS::AccountId}:topicfilter/bw/v1/ops/*'
+              - Effect: Allow
+                Action: iot:Receive
+                Resource:
+                  - !Sub 'arn:aws:iot:${AWS::Region}:${AWS::AccountId}:topic/bw/v1/hz/*'
+                  - !Sub 'arn:aws:iot:${AWS::Region}:${AWS::AccountId}:topic/bw/v1/ops/*'
+
+  IdentityPoolRoles:
+    Type: AWS::Cognito::IdentityPoolRoleAttachment
+    Properties:
+      IdentityPoolId: !Ref IdentityPool
+      Roles:
+        unauthenticated: !GetAtt GuestRole.Arn
+
+Outputs:
+  IdentityPoolId:
+    Description: Put this in Amplify env var VITE_IDENTITY_POOL_ID
+    Value: !Ref IdentityPool
+  IotEndpointOut:
+    Description: Put this in Amplify env var VITE_IOT_ENDPOINT
+    Value: !Ref IotEndpoint
+  Region:
+    Description: Put this in Amplify env var VITE_AWS_REGION
+    Value: !Ref AWS::Region
+  EventsTableName:
+    Value: !Ref EventsTable
+  HazardsTableName:
+    Value: !Ref HazardsTable
+  ContextTableName:
+    Value: !Ref ContextTable
+  VerifierFunctionName:
+    Value: !Ref VerifierFunction
+  GuestRoleArn:
+    Value: !GetAtt GuestRole.Arn
