@@ -53,7 +53,7 @@ function Metrics({ m, label }: { m: SimMetrics; label: string }) {
 
 export default function Sim() {
   const [sp] = useSearchParams();
-  const judge = sp.get('judge') === '1';
+  const judge = sp.get('tour') === '1' || sp.get('judge') === '1';
   const [seed, setSeed] = useState(42);
   const [visibilityM, setVis] = useState(50);
   const [equippedPct, setPct] = useState(100);
@@ -108,12 +108,12 @@ export default function Sim() {
   return (
     <div className="mx-auto max-w-6xl space-y-4 px-3 py-4">
       {judge && (
-        <div className="card border-amber-600 bg-amber-950/40" data-testid="judge-steps">
-          <h2 className="text-lg font-bold text-amber-300">Try it in 60 seconds</h2>
+        <div className="card border-amber-600 bg-amber-950/40" data-testid="tour-steps">
+          <h2 className="text-lg font-bold text-amber-300">Quick tour</h2>
           <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm text-neutral-200">
             <li>Press <b>Play</b>. Left: no warnings, cars pile into the stalled truck in 50 m fog. Right: Brake Wave warns equipped cars (cyan → amber) and the pile-up shrinks.</li>
             <li>Drag <b>% equipped</b> down to 20 % and press Play again — partial adoption still helps in this simulation.</li>
-            <li>Open the 4 virtual phones below, press <b>Simulate hard brake (DEMO)</b> on phone A, then watch B warn while C and D stay silent. Ops shows the score and reasons.</li>
+            <li>Open the 4 virtual phones below, press <b>Simulate hard brake</b> on phone A, then watch B warn while C and D stay silent. Ops shows the score and reasons.</li>
           </ol>
           <div className="mt-3"><PhoneButtons /></div>
         </div>

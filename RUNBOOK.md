@@ -7,7 +7,7 @@ title: Brake Wave — Step-by-step to Submit
 
 **Deadline:** Sunday 20 Dec 2026, midnight IST. **Aim to submit by 22:30** (90 min buffer).
 **Your repo:** https://github.com/anannya-b/Brake-wave (the code is already there).
-**What's already done for you:** the full app (simulator, drive page, ops dashboard, judge mode), the scoring engine, the AWS backend template, the Lambdas, the tests, the Polly script, Amplify config, README and LICENSE.
+**What's already done for you:** the full app (simulator, drive page, ops dashboard, guided tour), the scoring engine, the AWS backend template, the Lambdas, the tests, the Polly script, Amplify config, README and LICENSE.
 **What you do:** install tools → run it locally → deploy to AWS → host on Amplify → test with phones → record the video → fill in the README → submit.
 
 How to read this: every step has **Do** (copy-paste) and **Expect** (what you should see). If you don't see the expected result, jump to **[Troubleshooting](#troubleshooting)**. If anything blocks you for more than 30 minutes, skip it. The app still works in **Local demo mode** without AWS, so you can always submit.
@@ -164,9 +164,9 @@ npm run dev
 
 Open **http://localhost:5173** in Chrome. The badge in the top-right says **Local demo mode** (correct: no AWS yet).
 
-### B3. Try it locally, exactly like a judge would
+### B3. Try it locally
 
-1. Click **Try it in 60 seconds** → press **Play**. **Expect:** left (OFF) collisions climb to about 9; right (ON) stays at 0.
+1. Click **Try it** → press **Play**. **Expect:** left (OFF) collisions climb to about 9; right (ON) stays at 0.
 2. Click **Open Ops**, then **Open phone A**, **B**, **C**, **D**. Press **Start** on each phone tab.
 3. In Ops, type PIN **123456** (the local demo PIN, shown on the page) → **Fog ON**.
 4. On phone A, press **Simulate hard brake (DEMO)**.
@@ -464,7 +464,7 @@ git push
 **Live app**
 - [ ] Amplify link works on mobile + desktop, in incognito.
 - [ ] `/sim` works with **no** phone sensors or AWS connection.
-- [ ] Judge mode works for someone who has never seen the project (ask a friend to try it cold).
+- [ ] The "Try it" tour works for someone who has never seen the project (ask a friend to try it cold).
 - [ ] Disclaimer visible.
 
 **Video**

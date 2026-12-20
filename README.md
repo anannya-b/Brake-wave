@@ -37,11 +37,11 @@ In dense fog, visibility is often **under 50 m**. By the time you see brake ligh
 4. **Silent confirmation.** Warned phones send an anonymous ack, then their speed 8 s later. The dashboard shows *"N warned · M slowed within 8 s"*: it measures whether warned vehicles slowed before reaching the hazard.
 5. **Emergency Scene Mode.** The operator presses **Mark collision**, and the hazard becomes a Critical `COLLISION` with the collision phrase. **Escalate to responders** only logs the action. No real calls are made.
 
-## 4. Try it in 60 seconds (judges)
+## 4. Try it
 
 No phone sensors or AWS account needed.
 
-1. Open the live link and click **"Try it in 60 seconds"**.
+1. Open the live link and click **"Try it"**.
 2. Press **Play**. Left side: Brake Wave **off**, and cars pile into the stalled truck in 50 m fog. Right side: Brake Wave **on**. The warning wave runs backwards and collisions drop.
 3. Drag **% equipped** down to 20 % and press **Reset**, then **Play**. Partial adoption still helps in this simulation.
 4. Click **Open Ops**, then **Open phone A / B / C / D**. Each opens in its own tab or window. Press **Start** on each phone.
@@ -134,7 +134,7 @@ Every hazard carries `reasons[]`, so the ops dashboard shows **why** it scored w
 | Latency numbers are often invented | We **measure** p50/p95 on one clock (below) and label them as prototype measurements. |
 | Browser Hindi text-to-speech is unreliable | Every phrase × distance is pre-generated with Polly. Browser speech is only a fallback before the clips exist. |
 | Few people have the app | Simulator adoption slider: 20 % / 50 % / 100 % equipped (results below). Fleet-first rollout. |
-| Judges can't drive in fog | Judge mode + labelled "Simulate hard brake (DEMO)" button + preset positions. We never hard-brake a real car. |
+| Judges can't drive in fog | Guided tour + labelled "Simulate hard brake (DEMO)" button + preset positions. We never hard-brake a real car. |
 | False alarms from "Escalate" are dangerous | Escalate logs only; no real calls in the prototype. |
 
 ## 8. Measured results (prototype measurements)

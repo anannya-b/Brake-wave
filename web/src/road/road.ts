@@ -147,7 +147,7 @@ export function featureNear(features: Feature[], chainageM: number, withinM = 30
   return best;
 }
 
-// ---- Demo presets (virtual positions used by judge mode) ----
+// ---- Demo presets (virtual positions used by the live demo) ----
 export type PresetId = 'A' | 'B' | 'C' | 'D';
 export interface Preset { id: PresetId; chainageM: number; dir: Dir; speedKmh: number; label: string }
 export const PRESETS: Record<PresetId, Preset> = {

@@ -29,7 +29,7 @@ with sync_playwright() as p:
 
     # ---------- Simulator ----------
     sim = ctx.new_page()
-    sim.goto(f"{BASE}/sim?judge=1")
+    sim.goto(f"{BASE}/sim?tour=1")
     sim.get_by_test_id("sim-canvas-a").wait_for()
     if sim.get_by_test_id("sim-play").inner_text().strip() == "Play":
         sim.get_by_test_id("sim-play").click()
