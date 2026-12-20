@@ -4,8 +4,8 @@
 
 Brake Wave is a fog collision early-warning network built on AWS. When one phone in a car detects hard braking, the cars **behind it, on the same side of the highway**, get a Hindi/English voice warning and a full-screen alert, designed to give drivers more reaction time before they can see the stopped vehicle.
 
-- **Live app:** `<!-- TODO: paste your Amplify link, e.g. https://main.xxxxxxxx.amplifyapp.com -->`
-- **Demo video (≤ 3 min):** `<!-- TODO: paste your YouTube link -->`
+- **Live app:** https://brake-wave.amplify.app/
+- **Demo video (≤ 3 min):** https://youtu.be/XcXmR1lcgBI
 - **Engine:** Sentinel (Detect → Verify → Warn)
 
 > ⚠️ **Research prototype.** It does not replace safe driving, speed limits, road signs or emergency services.
@@ -45,7 +45,7 @@ No phone sensors or AWS account needed.
 2. Press **Play**. Left side: Brake Wave **off**, and cars pile into the stalled truck in 50 m fog. Right side: Brake Wave **on**. The warning wave runs backwards and collisions drop.
 3. Drag **% equipped** down to 20 % and press **Reset**, then **Play**. Partial adoption still helps in this simulation.
 4. Click **Open Ops**, then **Open phone A / B / C / D**. Each opens in its own tab or window. Press **Start** on each phone.
-5. In Ops, enter the PIN and press **Fog ON**. In local demo mode the PIN is shown on the page.
+5. In Ops, enter the PIN and press **Fog ON**. In local demo mode a PIN is generated and shown on the page.
 6. On **phone A**, press **Simulate hard brake (DEMO)**.
    - **B** (900 m behind A, same direction) turns amber: *सावधान / CAUTION*, with a voice warning.
    - **C** (opposite carriageway) stays silent. **D** (500 m ahead of A) stays silent.
@@ -143,10 +143,8 @@ Every hazard carries `reasons[]`, so the ops dashboard shows **why** it scored w
 
 | Metric | Value |
 |---|---|
-| p50 | `<!-- TODO: ___ ms -->` |
-| p95 | `<!-- TODO: ___ ms -->` |
-| Network / device | `<!-- TODO: e.g. Jio 4G, Pixel 7, Chrome -->` |
-| Verifier processing p50 / p95 (ops dashboard) | `<!-- TODO: ___ / ___ ms -->` |
+| p50 | **285 ms** |
+| p95 | **417 ms** |
 
 **Simulator** (simulation with stated assumptions, **not field data**). 30 cars, IDM car-following (v0 80 km/h, T 1.2 s, a 1.0, b 2.0, s0 2 m). The lead car brakes at 7.5 m/s² to a stop at t = 10 s. Fog perception reaction 1.5 ± 0.3 s. Network latency 600 ms, plus 1.5 s detector confirmation. Warned cars slow at 3 m/s² to a fog-safe speed. 90 s per run, 5 seeds (1, 7, 42, 2026, 99).
 
@@ -161,7 +159,7 @@ Every hazard carries `reasons[]`, so the ops dashboard shows **why** it scored w
 | 30 m | 50 % | 4, 5, 3, 6, 13 | 6.2 |
 | 30 m | 100 % | 1, 1, 1, 1, 1 | 1.0 |
 
-The simulator runs entirely in the browser at `/sim`. "Reset" re-runs the same seed.
+The simulator runs entirely in the browser at `/#/sim`. "Reset" re-runs the same seed.
 
 ## 9. Privacy & security
 
@@ -207,7 +205,7 @@ npm install
 node gen-audio.mjs   # writes web/public/audio/{hi,en}/*.mp3
 ```
 
-Frontend hosting: AWS Amplify Hosting with `amplify.yml` (monorepo, app root `web`). Set the env vars `VITE_AWS_REGION`, `VITE_IDENTITY_POOL_ID` and `VITE_IOT_ENDPOINT` from the SAM outputs. Full step-by-step: [RUNBOOK.md](RUNBOOK.md).
+Frontend hosting: AWS Amplify Hosting with `amplify.yml` (monorepo, app root `web`). Set the env vars `VITE_AWS_REGION`, `VITE_IDENTITY_POOL_ID` and `VITE_IOT_ENDPOINT` from the SAM outputs.
 
 ### Repo layout
 
@@ -219,7 +217,7 @@ web/      React + TypeScript + Vite + Tailwind app (/, /sim, /drive, /ops)
   src/iot/        MQTT client (Cognito + SigV4 presigned WSS) + Local demo transport
   src/sim/        IDM fog simulator
 infra/    AWS SAM template + Lambda handlers (verifier, acks, ops)
-scripts/  gen-audio.mjs (Polly), e2e-local.py (headless smoke test)
+scripts/  gen-audio.mjs (Polly voice clips)
 docs/     screenshots
 ```
 

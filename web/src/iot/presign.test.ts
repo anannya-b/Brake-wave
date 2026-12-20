@@ -3,7 +3,7 @@ import { createHash, createHmac } from 'node:crypto';
 import { presignIotUrl } from './presign';
 
 const endpoint = 'a1b2c3d4e5f6g7-ats.iot.ap-south-1.amazonaws.com';
-const creds = { accessKeyId: 'ASIAEXAMPLEEXAMPLE00', secretAccessKey: 'exampleSecretKeyExampleSecretKey0000000', sessionToken: 'FwoGZXIvYXdzE//token+with/slashes==' };
+const creds = { accessKeyId: 'TEST_ACCESS_KEY_ID', secretAccessKey: 'test-secret-not-real', sessionToken: 'test/session+token==' };
 const date = new Date('2026-12-20T05:30:00Z');
 
 // Independent reference implementation of the AWS IoT WebSocket SigV4 recipe (AWS IoT developer guide).

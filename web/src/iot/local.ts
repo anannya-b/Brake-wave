@@ -7,7 +7,18 @@ import { processAck, processEvent, processOpsCmd, sweepExpired, type Deps } from
 import { KVSentinelStore, localStorageBackend } from '../sentinel/memoryStore';
 import type { Handler, Status, Transport } from './transport';
 
-export const LOCAL_OPS_PIN = '123456';
+// Local demo PIN: generated once per browser, never hard-coded.
+function localPin(): string {
+  const KEY = 'bw-local-ops-pin';
+  try {
+    const existing = localStorage.getItem(KEY);
+    if (existing) return existing;
+    const p = String(Math.floor(100000 + Math.random() * 900000));
+    localStorage.setItem(KEY, p);
+    return p;
+  } catch { return String(Math.floor(100000 + Math.random() * 900000)); }
+}
+export const LOCAL_OPS_PIN = localPin();
 const RETAINED_KEY = 'bw-local-retained';
 const CHANNEL = 'bw-local-bus';
 

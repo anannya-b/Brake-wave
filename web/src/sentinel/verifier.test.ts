@@ -23,7 +23,7 @@ beforeEach(() => {
     hash: async (s) => 'h_' + s,
     now: () => now,
     uuid: () => `${String(++n).padStart(8, "0")}-0000-4000-8000-000000000000`,
-    salt: 'salt', road: YEW, features: FEATURES, opsPin: '123456',
+    salt: 'salt', road: YEW, features: FEATURES, opsPin: 'test-pin',
   };
 });
 
@@ -66,7 +66,7 @@ describe('verifier end-to-end (memory store)', () => {
 
   test('fog ON → 65 CAUTION; second session behind → 85 CRITICAL; reasons visible on ops stream', async () => {
     await demoBrake('A', 12000);
-    await processOpsCmd({ pin: '123456', cmd: 'FOG_ON', road: 'YEW' }, deps);
+    await processOpsCmd({ pin: 'test-pin', cmd: 'FOG_ON', road: 'YEW' }, deps);
     let h = retained().find((x) => x.chainageM === 12000)!;
     expect(h.confidence).toBe(65);
     expect(h.state).toBe('CAUTION');
@@ -120,12 +120,12 @@ describe('verifier end-to-end (memory store)', () => {
   test('Mark collision → COLLISION CRITICAL', async () => {
     await demoBrake('A', 12000);
     const id = retained()[0].hazardId;
-    await processOpsCmd({ pin: '123456', cmd: 'MARK_COLLISION', road: 'YEW', hazardId: id }, deps);
+    await processOpsCmd({ pin: 'test-pin', cmd: 'MARK_COLLISION', road: 'YEW', hazardId: id }, deps);
     expect(retained()[0]).toMatchObject({ kind: 'COLLISION', state: 'CRITICAL' });
   });
 
   test('ESCALATE logs only', async () => {
-    await processOpsCmd({ pin: '123456', cmd: 'ESCALATE', road: 'YEW', hazardId: 'x' }, deps);
+    await processOpsCmd({ pin: 'test-pin', cmd: 'ESCALATE', road: 'YEW', hazardId: 'x' }, deps);
     expect(opsMsgs().pop()).toMatchObject({ type: 'opsResult', ok: true, message: 'Logged — not sent in prototype' });
   });
 
