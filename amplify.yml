@@ -10,6 +10,7 @@ applications:
         build:
           commands:
             - npm run build
+            - cp dist/index.html dist/404.html
       artifacts:
         baseDirectory: dist
         files:
