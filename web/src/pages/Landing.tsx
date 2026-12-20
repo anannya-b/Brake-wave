@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PhoneButtons } from '../components/PhoneButtons';
 
@@ -212,7 +212,7 @@ function WarnPanel() {
 function HowItWorks() {
   const [step, setStep] = useState<Step>('detect');
   return (
-    <section id="how" className="mx-auto max-w-5xl px-4 py-20">
+    <section id="how" className="mx-auto max-w-5xl scroll-mt-20 px-4 py-20">
       <p className="label text-center">How it works</p>
       <h2 className="mt-2 text-center text-3xl font-black sm:text-4xl">Detect. Verify. Warn.</h2>
       <div className="mt-10 grid gap-3 sm:grid-cols-3">
@@ -252,6 +252,16 @@ const AWS = ['IoT Core', 'Lambda', 'DynamoDB', 'Cognito', 'Polly', 'Amplify', 'C
 export default function Landing() {
   const navigate = useNavigate();
   const tryIt = () => navigate('/sim?tour=1');
+  const scrollToHow = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const el = document.getElementById('how');
+    if (!el) return;
+    const header = document.querySelector('header')?.getBoundingClientRect().height ?? 0;
+    const y = el.getBoundingClientRect().top + window.scrollY - header - 8;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+    // Fallback for containers where window does not scroll
+    if (Math.abs(window.scrollY - y) > 4 && document.scrollingElement?.scrollTop === 0) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   return (
     <div className="overflow-hidden">
       {/* Hero */}
@@ -271,7 +281,7 @@ export default function Landing() {
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <button className="btn-primary px-8 text-lg" data-testid="try-it" onClick={tryIt}>Try it</button>
-            <a href="#how" className="btn-ghost px-8 text-lg">How it works</a>
+            <a href="#how" className="btn-ghost px-8 text-lg" data-testid="how-link" onClick={scrollToHow}>How it works</a>
           </div>
         </div>
         <HeroRoad />
